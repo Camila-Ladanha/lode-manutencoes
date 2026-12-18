@@ -5,53 +5,51 @@ import br.com.lode.backend.service.EquipamentoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
-// Controla as requisições relacionadas aos equipamentos.
+// Aqui ficam as funções de cadastro, consulta, edição e exclusão.
 @RestController
 @RequestMapping("/api/equipamentos")
 @CrossOrigin(origins = "http://localhost:5173")
 public class EquipamentoController {
 
-    private final EquipamentoService equipamentoService;
+    // Usa o Service para trabalhar com os equipamentos.
+    private final EquipamentoService service;
 
-    // Recebe o Service para executar as operações dos equipamentos.
-    public EquipamentoController(EquipamentoService equipamentoService) {
-        this.equipamentoService = equipamentoService;
+    public EquipamentoController(EquipamentoService service) {
+        this.service = service;
     }
 
-    // Retorna a lista de equipamentos cadastrados.
+    // Mostra todos os equipamentos cadastrados.
     @GetMapping
-    public List<Equipamento> listarTodos() {
-        return equipamentoService.listarTodos();
+    public List<Equipamento> listar() {
+        return service.listarTodos();
     }
 
-    // Busca um equipamento pelo ID.
+    // Procura um equipamento usando o ID dele.
     @GetMapping("/{id}")
-    public Equipamento buscarPorId(@PathVariable Long id) {
-        return equipamentoService.buscarPorId(id);
+    public Equipamento buscar(@PathVariable Long id) {
+        return service.buscarPorId(id);
     }
 
-    // Cadastra um novo equipamento.
+    // Salva um novo equipamento, desde que os dados sejam válidos.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Equipamento cadastrar(@Valid @RequestBody Equipamento equipamento) {
-        return equipamentoService.cadastrar(equipamento);
+        return service.cadastrar(equipamento);
     }
 
-    // Atualiza os dados de um equipamento.
+    // Permite modificar os dados de um equipamento existente.
     @PutMapping("/{id}")
-    public Equipamento atualizar(
-            @PathVariable Long id,
-            @Valid @RequestBody Equipamento equipamento) {
-        return equipamentoService.atualizar(id, equipamento);
+    public Equipamento atualizar(@PathVariable Long id,
+                                 @Valid @RequestBody Equipamento equipamento) {
+        return service.atualizar(id, equipamento);
     }
 
-    // Exclui um equipamento pelo ID.
+    // Remove um equipamento pelo ID.
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void excluir(@PathVariable Long id) {
-        equipamentoService.excluir(id);
+        service.excluir(id);
     }
 }
