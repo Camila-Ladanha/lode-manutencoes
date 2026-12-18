@@ -1,63 +1,60 @@
 package br.com.lode.backend.service;
 
-import br.com.lode.backend.entity.Equipamento;
-import br.com.lode.backend.entity.StatusEquipamento;
+import br.com.lode.backend.entity.*;
 import br.com.lode.backend.repository.EquipamentoRepository;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
 
-// Classe responsável pelas regras de negócio dos equipamentos.
+// Cuida das operações dos equipamentos.
 @Service
 public class EquipamentoService {
 
-    private final EquipamentoRepository equipamentoRepository;
+    // Permite acessar o banco de dados.
+    private final EquipamentoRepository banco;
 
-    // Recebe o Repository para acessar os dados dos equipamentos.
-    public EquipamentoService(EquipamentoRepository equipamentoRepository) {
-        this.equipamentoRepository = equipamentoRepository;
+    // Recebe a conexão com o Repository.
+    public EquipamentoService(EquipamentoRepository banco) {
+        this.banco = banco;
     }
 
-    // Retorna todos os equipamentos cadastrados.
+    // Mostra todos os equipamentos cadastrados.
     public List<Equipamento> listarTodos() {
-        return equipamentoRepository.findAll();
+        return banco.findAll();
     }
 
-    // Busca um equipamento pelo seu ID.
+    // Procura um equipamento pelo número do ID.
     public Equipamento buscarPorId(Long id) {
-        return equipamentoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Equipamento não encontrado."));
+        return banco.findById(id).orElseThrow();
     }
 
-    // Cadastra um novo equipamento.
-    public Equipamento cadastrar(Equipamento equipamento) {
-        return equipamentoRepository.save(equipamento);
+    // Salva um equipamento no banco.
+    public Equipamento cadastrar(Equipamento e) {
+        return banco.save(e);
     }
 
-    // Atualiza os dados de um equipamento existente.
-    public Equipamento atualizar(Long id, Equipamento dadosAtualizados) {
-        Equipamento equipamento = buscarPorId(id);
+    // Altera os dados de um equipamento.
+    public Equipamento atualizar(Long id, Equipamento dados) {
+        Equipamento e = buscarPorId(id);
 
-        equipamento.setNome(dadosAtualizados.getNome());
-        equipamento.setTipo(dadosAtualizados.getTipo());
-        equipamento.setDataInstalacao(dadosAtualizados.getDataInstalacao());
-        equipamento.setStatus(dadosAtualizados.getStatus());
+        // Copia as informações novas.
+        e.setNome(dados.getNome());
+        e.setTipo(dados.getTipo());
+        e.setDataInstalacao(dados.getDataInstalacao());
+        e.setStatus(dados.getStatus());
 
-        return equipamentoRepository.save(equipamento);
+        // Salva as alterações.
+        return banco.save(e);
     }
 
-    // Altera o status de um equipamento cadastrado.
-    public Equipamento alterarStatus(Long id, StatusEquipamento novoStatus) {
-        Equipamento equipamento = buscarPorId(id);
-
-        equipamento.setStatus(novoStatus);
-
-        return equipamentoRepository.save(equipamento);
+    // Muda apenas o status do equipamento.
+    public Equipamento alterarStatus(Long id, StatusEquipamento status) {
+        Equipamento e = buscarPorId(id);
+        e.setStatus(status);
+        return banco.save(e);
     }
 
-    // Exclui um equipamento pelo seu ID.
+    // Exclui um equipamento pelo ID.
     public void excluir(Long id) {
-        Equipamento equipamento = buscarPorId(id);
-        equipamentoRepository.delete(equipamento);
+        banco.delete(buscarPorId(id));
     }
 }
