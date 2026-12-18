@@ -1,76 +1,46 @@
-
 package br.com.lode.backend.service;
 
-import br.com.lode.backend.entity.Equipamento;
-import br.com.lode.backend.entity.StatusEquipamento;
-import br.com.lode.backend.entity.TipoEquipamento;
+import br.com.lode.backend.entity.*;
 import br.com.lode.backend.repository.EquipamentoRepository;
-
 import jakarta.validation.Validation;
-import jakarta.validation.Validator;
-
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
 class EquipamentoServiceTest {
 
-    @Mock
-    private EquipamentoRepository equipamentoRepository;
-
-    @InjectMocks
-    private EquipamentoService equipamentoService;
-
+    // Verifica se um equipamento pode mudar de status.
     @Test
-    void deveAlterarStatusDoEquipamento() {
+    void deveAlterarStatus() {
+        Equipamento e = new Equipamento();
+        e.setStatus(StatusEquipamento.OPERACIONAL);
 
-        Equipamento equipamento = new Equipamento(
-                "Bomba Principal",
-                TipoEquipamento.BOMBA,
-                LocalDate.now(),
-                StatusEquipamento.OPERACIONAL
-        );
+        // Simula o banco de dados.
+        EquipamentoRepository banco = mock(EquipamentoRepository.class);
+        when(banco.findById(1L)).thenReturn(Optional.of(e));
+        when(banco.save(e)).thenReturn(e);
 
-        when(equipamentoRepository.findById(1L))
-                .thenReturn(Optional.of(equipamento));
+        // Faz a alteração.
+        EquipamentoService service = new EquipamentoService(banco);
+        service.alterarStatus(1L, StatusEquipamento.CRITICO);
 
-        when(equipamentoRepository.save(any(Equipamento.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        Equipamento resultado = equipamentoService.alterarStatus(
-                1L,
-                StatusEquipamento.CRITICO
-        );
-
-        assertEquals(StatusEquipamento.CRITICO, resultado.getStatus());
-
-        verify(equipamentoRepository).save(equipamento);
+        // Confere se o novo status foi salvo.
+        assertEquals(StatusEquipamento.CRITICO, e.getStatus());
+        verify(banco).save(e);
     }
 
+    // Verifica se um equipamento sem nome é inválido.
     @Test
-    void naoDeveCadastrarEquipamentoSemNome() {
+    void naoDeveAceitarNomeVazio() {
+        Equipamento e = new Equipamento();
+        e.setNome("");
 
-        Equipamento equipamento = new Equipamento(
-                "",
-                TipoEquipamento.BOMBA,
-                LocalDate.now(),
-                StatusEquipamento.OPERACIONAL
-        );
-
-        Validator validator = Validation
-                .buildDefaultValidatorFactory()
-                .getValidator();
-
-        assertFalse(validator.validate(equipamento).isEmpty());
+        // Confere a regra do nome obrigatório.
+        try (var fabrica = Validation.buildDefaultValidatorFactory()) {
+            var validator = fabrica.getValidator();
+            assertFalse(validator.validate(e).isEmpty());
+        }
     }
 }
